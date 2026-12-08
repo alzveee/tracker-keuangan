@@ -97,12 +97,8 @@
         </div>
       </div>
 
-      <!-- Header Kategori Harian + Pill Switcher -->
+      <!-- Pill Switcher Kategori Harian -->
       <div class="mb-5">
-        <div class="flex justify-between items-center mb-2.5">
-          <span class="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">KATEGORI HARI INI</span>
-          <span class="text-[10px] text-zinc-400">Otomatis Rp 0 besok</span>
-        </div>
         <div class="grid grid-cols-3 p-1 rounded-full border border-zinc-800 bg-white">
           <button onclick="setDailyTab('expense')" id="tab-expense" class="py-1.5 text-[11px] font-bold tracking-wider rounded-full bg-zinc-900 text-white transition">EXPENSES</button>
           <button onclick="setDailyTab('invest')" id="tab-invest" class="py-1.5 text-[11px] font-bold tracking-wider rounded-full text-zinc-600 hover:text-zinc-900 transition">INVEST</button>
@@ -110,7 +106,7 @@
         </div>
       </div>
 
-      <!-- Grid Kategori (Nominal Khusus Hari Ini — Reset Tiap Hari) -->
+      <!-- Grid Kategori (Nominal Khusus Hari Ini) -->
       <div id="categories-grid" class="grid grid-cols-4 gap-y-5 gap-x-2 text-center mb-6">
         <!-- Render via JS -->
       </div>
@@ -146,7 +142,7 @@
         <div class="w-8"></div>
       </div>
 
-      <!-- Filter Pill Switcher (SELISIH / INCOME / EXPENSES) -->
+      <!-- Filter Pill Switcher (ALL / INCOME / EXPENSES) -->
       <div class="mb-6">
         <div class="grid grid-cols-3 p-1 rounded-full border border-zinc-800 bg-white">
           <button onclick="setMonthlyFilter('all')" id="filter-all" class="py-2 text-[11px] font-bold tracking-wider rounded-full bg-zinc-900 text-white transition">SELISIH</button>
@@ -204,21 +200,6 @@
             <div id="card-income-amount" class="text-base font-bold tracking-tight">Rp 0</div>
           </div>
           <div class="w-16 h-16 striped-corner absolute -bottom-3 -right-3 rotate-12 opacity-80 pointer-events-none"></div>
-        </div>
-      </div>
-
-      <!-- Akumulasi Per Kategori Selama 1 Bulan Penuh (Tidak Tereset Harian) -->
-      <div class="pt-4 border-t border-zinc-100 mb-7">
-        <div class="flex justify-between items-center mb-3">
-          <span class="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">AKUMULASI KATEGORI BULAN INI</span>
-        </div>
-        <div class="grid grid-cols-3 p-1 rounded-full border border-zinc-800 bg-white mb-4">
-          <button onclick="setMonthlyCatTab('expense')" id="mtab-expense" class="py-1.5 text-[10px] font-bold tracking-wider rounded-full bg-zinc-900 text-white transition">EXPENSES</button>
-          <button onclick="setMonthlyCatTab('invest')" id="mtab-invest" class="py-1.5 text-[10px] font-bold tracking-wider rounded-full text-zinc-600 transition">INVEST</button>
-          <button onclick="setMonthlyCatTab('savings')" id="mtab-savings" class="py-1.5 text-[10px] font-bold tracking-wider rounded-full text-zinc-600 transition">SAVINGS</button>
-        </div>
-        <div id="monthly-categories-grid" class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
-          <!-- Render via JS -->
         </div>
       </div>
 
@@ -344,7 +325,7 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI SUPABASE
+    // 1. KONFIGURASI SUPABASE (SUDAH TERISI SESUAI PROYEK ANDA)
     // =========================================================================
     const SUPABASE_URL = 'https://grqrqqbtqcijgfslkkxk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_jHbv4laHGQherFqKRTZLtw_oC3SbVU2';
@@ -389,10 +370,8 @@
     let transactions = [];
     let currentDailyTab = 'expense';
     let currentMonthlyFilter = 'all';
-    let currentMonthlyCatTab = 'expense';
     let viewYear = new Date().getFullYear();
     let viewMonth = new Date().getMonth();
-    let lastRenderedYMD = '';
 
     // Helper Tanggal Lokal (Reset tepat pukul 00:00 waktu perangkat)
     const getLocalYMD = (dateInput) => {
@@ -501,18 +480,18 @@
     }
 
     // =========================================================================
-    // 4. RENDER DASHBOARD HARIAN (OTOMATIS FILTER HARI INI & RESET 00:00)
+    // 4. RENDER DASHBOARD HARIAN (OTOMATIS FILTER HARI INI)
     // =========================================================================
     function renderDaily() {
       const now = new Date();
       const todayYMD = getLocalYMD(now);
-      lastRenderedYMD = todayYMD;
 
+      // Judul Tanggal Hari Ini
       document.getElementById('daily-date-title').innerText = now.toLocaleDateString('id-ID', {
         weekday: 'long', day: 'numeric', month: 'short'
       });
 
-      // Hanya transaksi tanggal hari ini (Besok otomatis Rp 0)
+      // Filter Transaksi Khusus Hari Ini (Besok otomatis kosong / 0)
       const todayTx = transactions.filter(t => getLocalYMD(t.created_at) === todayYMD);
 
       const todayIncome = todayTx
@@ -548,7 +527,7 @@
         `;
       }).join('');
 
-      // Render Grid Kategori Khusus Hari Ini (Tereset setiap hari)
+      // Render Grid Kategori Khusus Hari Ini
       const catList = CATEGORIES[currentDailyTab] || [];
       const grid = document.getElementById('categories-grid');
       grid.innerHTML = catList.map(cat => {
@@ -558,7 +537,7 @@
 
         return `
           <button onclick="openTxModal('${currentDailyTab}', '${cat.name}')" class="flex flex-col items-center group">
-            <div class="w-[52px] h-[52px] rounded-full border border-zinc-800 flex items-center justify-center mb-1.5 group-hover:bg-zinc-900 group-hover:text-white transition">
+            <div class="w-13 h-13 w-[52px] h-[52px] rounded-full border border-zinc-800 flex items-center justify-center mb-1.5 group-hover:bg-zinc-900 group-hover:text-white transition">
               <i data-lucide="${cat.icon}" class="w-5 h-5 stroke-[1.6]"></i>
             </div>
             <span class="text-[10px] font-semibold tracking-wide text-zinc-500 uppercase">${cat.name}</span>
@@ -570,7 +549,7 @@
       // Render Daftar Transaksi Khusus Hari Ini
       const listEl = document.getElementById('daily-tx-list');
       if (todayTx.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-2xl">Belum ada input hari ini. Semua kategori dimulai dari Rp 0.</p>`;
+        listEl.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4 bg-zinc-50 rounded-2xl">Belum ada input hari ini. Semua dimulai dari Rp 0.</p>`;
       } else {
         listEl.innerHTML = todayTx.map(tx => {
           const isInc = tx.type === 'income';
@@ -593,7 +572,7 @@
     }
 
     // =========================================================================
-    // 5. RENDER DASHBOARD BULANAN (AKUMULASI HARIAN & KATEGORI 1 BULAN)
+    // 5. RENDER DASHBOARD BULANAN (AKUMULASI HARIAN DALAM 1 BULAN)
     // =========================================================================
     function renderMonthly() {
       const refDate = new Date(viewYear, viewMonth, 1);
@@ -638,25 +617,6 @@
       document.getElementById('card-income-pct').innerText = `${incPct}%`;
       document.getElementById('card-income-amount').innerText = formatRp(totalIncome);
 
-      // Akumulasi Per Kategori Selama 1 Bulan Penuh (Tidak ikut reset harian)
-      const mCatList = CATEGORIES[currentMonthlyCatTab] || [];
-      const mGrid = document.getElementById('monthly-categories-grid');
-      mGrid.innerHTML = mCatList.map(cat => {
-        const totalCatMonth = monthlyTx
-          .filter(t => t.type === currentMonthlyCatTab && t.category === cat.name)
-          .reduce((s, t) => s + Number(t.amount), 0);
-
-        return `
-          <div class="flex flex-col items-center">
-            <div class="w-11 h-11 rounded-full border border-zinc-300 bg-zinc-50 flex items-center justify-center mb-1.5 text-zinc-800">
-              <i data-lucide="${cat.icon}" class="w-4 h-4 stroke-[1.6]"></i>
-            </div>
-            <span class="text-[9px] font-semibold tracking-wide text-zinc-500 uppercase">${cat.name}</span>
-            <span class="text-[11px] font-bold text-zinc-900 mt-0.5">${formatCompact(totalCatMonth)}</span>
-          </div>
-        `;
-      }).join('');
-
       // Kelompokkan Transaksi Bulan Ini Berdasarkan Tanggal (Rekap Harian)
       const groupedByDay = {};
       monthlyTx.forEach(tx => {
@@ -694,12 +654,10 @@
           `;
         }).join('');
       }
-
-      lucide.createIcons();
     }
 
     // =========================================================================
-    // 6. NAVIGASI, KONTROL MODAL & PENGECEKAN GANTI HARI OTOMATIS
+    // 6. NAVIGASI & KONTROL MODAL
     // =========================================================================
     function switchPage(page) {
       document.getElementById('page-daily').classList.toggle('hidden', page !== 'daily');
@@ -729,17 +687,6 @@
           : 'py-1.5 text-[11px] font-bold tracking-wider rounded-full text-zinc-600 hover:text-zinc-900 transition';
       });
       renderDaily();
-    }
-
-    function setMonthlyCatTab(tab) {
-      currentMonthlyCatTab = tab;
-      ['expense', 'invest', 'savings'].forEach(t => {
-        const el = document.getElementById('mtab-' + t);
-        el.className = t === tab
-          ? 'py-1.5 text-[10px] font-bold tracking-wider rounded-full bg-zinc-900 text-white transition'
-          : 'py-1.5 text-[10px] font-bold tracking-wider rounded-full text-zinc-600 transition';
-      });
-      renderMonthly();
     }
 
     function setMonthlyFilter(filter) {
@@ -777,17 +724,6 @@
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
-
-    // Pantau pergantian tanggal otomatis setiap 30 detik (agar langsung reset ke Rp 0 saat jam 00:00)
-    setInterval(() => {
-      const currentYMD = getLocalYMD(new Date());
-      if (lastRenderedYMD && currentYMD !== lastRenderedYMD) {
-        viewYear = new Date().getFullYear();
-        viewMonth = new Date().getMonth();
-        renderDaily();
-        renderMonthly();
-      }
-    }, 30000);
 
     lucide.createIcons();
     fetchAllData();
